@@ -1,0 +1,9 @@
+- [x] Verify that the copilot-instructions.md file in the .github directory is created.
+- [x] Clarify Project Requirements: proyecto nuevo de Next.js en blanco en la carpeta actual.
+- [x] Scaffold the Project: estructura base creada manualmente porque `create-next-app` no acepta el nombre de carpeta con espacios como nombre de paquete.
+- [x] Customize the Project: omitido por ser una base en blanco.
+- [x] Install Required Extensions: no aplica.
+- [x] Compile the Project: `npm install`, `npm run build` y `npm run lint` ejecutados correctamente.
+- [x] Create and Run Task: tarea `Next.js dev` creada y ejecutándose.
+- [x] Launch the Project: servidor de desarrollo disponible en `http://localhost:3000`.
+- [x] Ensure Documentation is Complete: `README.md` actualizado y este archivo limpiado.
