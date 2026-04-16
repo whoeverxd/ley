@@ -37,17 +37,6 @@ function SearchIcon() {
   );
 }
 
-function WordIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M7 2.5h7.8L20 7.7V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 6 20V4A1.5 1.5 0 0 1 7.5 2.5Z" fill="#185ABD" />
-      <path d="M14.8 2.5v4.2A1.3 1.3 0 0 0 16.1 8H20" fill="#43A3F5" />
-      <rect x="3" y="8" width="9" height="8" rx="1.2" fill="#103F91" />
-      <path d="m5.2 10.1.9 3 .85-3h1.1l.84 3 .9-3h1.1l-1.55 4.8H8.3l-.82-2.8-.84 2.8H5.63L4.1 10.1Z" fill="#fff" />
-    </svg>
-  );
-}
-
 function PdfIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -63,22 +52,8 @@ export function LawTextSection({ sections }: LawTextSectionProps) {
   return (
     <section className="law-text-section shell mb-20" id="propuesta">
       <div className="section-heading">
-        <h2>PROYECTO DE LEY ORGÁNICA PARA LA GESTIÓN INTEGRAL DE LA CRISIS CLIMÁTICA</h2>
+        <h2>PROYECTO DE LEY ORGÁNICA PARA LA GESTIÓN INTEGRAL CONTRA LA CRISIS CLIMÁTICA</h2>
         <div className="law-text-section__downloads">
-          <a
-            className="law-download law-download--word"
-            download
-            href="/PROPUESTA_PROYECTO_DE_LEY_ORGANICA_DE_GESTION_INTEGRAL_DE_LA_CRISIS.docx"
-          >
-            <span className="law-download__icon">
-              <WordIcon />
-            </span>
-            <span className="law-download__meta">
-              <strong>Word</strong>
-              <small>Descargar .docx</small>
-            </span>
-          </a>
-
           <a
             className="law-download law-download--pdf"
             download

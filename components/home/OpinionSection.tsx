@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { OpinionField } from "@/data/homepage";
+import { venezuelaStates } from "@/data/venezuelaStates";
 import { useRichTextEditor } from "@/hooks/useRichTextEditor";
 
 type OpinionContent = {
@@ -12,6 +13,9 @@ type OpinionContent = {
   readonly title: string;
   readonly description: string;
   readonly fields: ReadonlyArray<OpinionField>;
+  readonly stateLabel: string;
+  readonly statePlaceholder: string;
+  readonly stateSearchPlaceholder: string;
   readonly richTextLabel: string;
   readonly richTextPlaceholder: string;
   readonly formattingLabel: string;
@@ -48,7 +52,7 @@ type SubmitStatus =
       readonly message: string;
     };
 
-type FieldName = OpinionField["name"] | "message";
+type FieldName = OpinionField["name"] | "state" | "message";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -58,6 +62,40 @@ const phonePattern = /^\+?[0-9()\-\s]{7,20}$/;
 
 function normalizeInput(value: FormDataEntryValue | null) {
   return String(value ?? "").trim();
+}
+
+function normalizeSearchText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function MapPinIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M12 21s6-5.63 6-11a6 6 0 1 0-12 0c0 5.37 6 11 6 11Z" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      <circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="m16 16 4 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <path d="m4.5 10 3.4 3.4 7.6-7.8" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  );
 }
 
 function getPlainMessage(value: string) {
@@ -82,6 +120,7 @@ function validateForm(payload: {
   readonly lastName: string;
   readonly documentId: string;
   readonly phone: string;
+  readonly state: string;
   readonly organization: string;
   readonly message: string;
 }) {
@@ -104,6 +143,10 @@ function validateForm(payload: {
     errors.phone = "Ingresa un telefono valido con al menos 7 digitos.";
   }
 
+  if (!venezuelaStates.includes(payload.state as (typeof venezuelaStates)[number])) {
+    errors.state = "Selecciona un estado valido de la lista.";
+  }
+
   if (payload.organization.length > 0 && payload.organization.length < 3) {
     errors.organization = "Indica una organizacion o colectivo con al menos 3 caracteres.";
   }
@@ -120,7 +163,36 @@ export function OpinionSection({ content }: OpinionSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<SubmitStatus>({ tone: "idle", message: "" });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [stateQuery, setStateQuery] = useState("");
+  const [selectedState, setSelectedState] = useState("");
+  const [isStateDropdownOpen, setIsStateDropdownOpen] = useState(false);
   const isSuccess = status.tone === "success";
+  const stateFieldRef = useRef<HTMLDivElement | null>(null);
+  const stateSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const stateInputId = useId();
+  const stateListboxId = useId();
+
+  const filteredStates = venezuelaStates.filter((state) => normalizeSearchText(state).includes(normalizeSearchText(stateQuery)));
+
+  useEffect(() => {
+    if (!isStateDropdownOpen) {
+      return;
+    }
+
+    stateSearchInputRef.current?.focus();
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!stateFieldRef.current?.contains(event.target as Node)) {
+        setIsStateDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [isStateDropdownOpen]);
 
   const handleFieldChange = (fieldName: FieldName) => {
     setFieldErrors((currentErrors) => {
@@ -148,6 +220,7 @@ export function OpinionSection({ content }: OpinionSectionProps) {
       lastName: normalizeInput(formData.get("lastName")),
       documentId: normalizeInput(formData.get("documentId")),
       phone: normalizeInput(formData.get("phone")),
+      state: normalizeInput(formData.get("state")),
       organization: normalizeInput(formData.get("organization")),
       message: normalizeInput(formData.get("message")),
       website: normalizeInput(formData.get("website")),
@@ -182,6 +255,9 @@ export function OpinionSection({ content }: OpinionSectionProps) {
 
       form.reset();
       reset();
+      setSelectedState("");
+      setStateQuery("");
+      setIsStateDropdownOpen(false);
       setStatus({ tone: "success", message: result.message ?? "Tu comentario fue enviado correctamente. Gracias por participar." });
     } catch (error) {
       const message = error instanceof Error ? error.message : "No se pudo enviar el comentario.";
@@ -244,6 +320,117 @@ export function OpinionSection({ content }: OpinionSectionProps) {
                     ) : null}
                   </label>
                 ))}
+
+                <div
+                  className={`opinion-form__field${fieldErrors.state ? " opinion-form__field--invalid" : ""}`}
+                  ref={stateFieldRef}
+                >
+                  <span>{content.stateLabel}</span>
+                  <div className={`opinion-combobox${isStateDropdownOpen ? " opinion-combobox--open" : ""}`}>
+                    <input name="state" type="hidden" value={selectedState} />
+                    <button
+                      aria-controls={stateListboxId}
+                      aria-describedby={fieldErrors.state ? `${stateInputId}-error` : undefined}
+                      aria-expanded={isStateDropdownOpen}
+                      aria-haspopup="listbox"
+                      className="opinion-combobox__trigger"
+                      onClick={() => {
+                        setIsStateDropdownOpen((currentValue) => !currentValue);
+                        setStateQuery("");
+                        handleFieldChange("state");
+                      }}
+                      type="button"
+                    >
+                      <span className="opinion-combobox__leading" aria-hidden="true">
+                        <MapPinIcon />
+                      </span>
+                      <span className="opinion-combobox__summary">
+                        <span className="opinion-combobox__label">Estado de participación</span>
+                        <span className={`opinion-combobox__value${selectedState ? "" : " opinion-combobox__value--placeholder"}`}>
+                          {selectedState || content.statePlaceholder}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="opinion-combobox__chevron">
+                        <svg viewBox="0 0 20 20">
+                          <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                        </svg>
+                      </span>
+                    </button>
+
+                    {isStateDropdownOpen ? (
+                      <div className="opinion-combobox__panel">
+                        <div className="opinion-combobox__panel-header">
+                          <div>
+                            <p className="opinion-combobox__panel-title">Selecciona tu estado</p>
+                            <p className="opinion-combobox__panel-meta">{filteredStates.length} opciones disponibles</p>
+                          </div>
+                          {stateQuery ? (
+                            <button
+                              className="opinion-combobox__clear"
+                              onClick={() => {
+                                setStateQuery("");
+                                stateSearchInputRef.current?.focus();
+                              }}
+                              type="button"
+                            >
+                              Limpiar
+                            </button>
+                          ) : null}
+                        </div>
+                        <div className="opinion-combobox__search">
+                          <span className="opinion-combobox__search-icon" aria-hidden="true">
+                            <SearchIcon />
+                          </span>
+                          <input
+                            autoComplete="off"
+                            className="opinion-combobox__search-input"
+                            onChange={(event) => setStateQuery(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Escape") {
+                                setIsStateDropdownOpen(false);
+                              }
+                            }}
+                            placeholder={content.stateSearchPlaceholder}
+                            ref={stateSearchInputRef}
+                            type="text"
+                            value={stateQuery}
+                          />
+                        </div>
+                        <div aria-label={content.stateLabel} className="opinion-combobox__options" id={stateListboxId} role="listbox">
+                          {filteredStates.length > 0 ? (
+                            filteredStates.map((state) => (
+                              <button
+                                aria-selected={selectedState === state}
+                                className={`opinion-combobox__option${selectedState === state ? " opinion-combobox__option--selected" : ""}`}
+                                key={state}
+                                onClick={() => {
+                                  setSelectedState(state);
+                                  setIsStateDropdownOpen(false);
+                                  setStateQuery("");
+                                  handleFieldChange("state");
+                                }}
+                                role="option"
+                                type="button"
+                              >
+                                <span>{state}</span>
+                                <span className="opinion-combobox__option-check" aria-hidden="true">
+                                  {selectedState === state ? <CheckIcon /> : null}
+                                </span>
+                              </button>
+                            ))
+                          ) : (
+                            <p className="opinion-combobox__empty">No se encontraron estados con esa busqueda.</p>
+                          )}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                  {fieldErrors.state ? (
+                    <small className="opinion-form__error" id={`${stateInputId}-error`}>
+                      {fieldErrors.state}
+                    </small>
+                  ) : null}
+                </div>
               </div>
 
               <div aria-hidden="true" className="opinion-form__honeypot">

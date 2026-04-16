@@ -11,7 +11,7 @@ export const homepageContent = {
   hero: {
     eyebrow: "Consulta nacional 2026",
     title: "Comisión permanente de Ecosocialismo",
-    description: "Consulta Nacional de la LEY ORGÁNICA PARA LA GESTIÓN INTEGRAL DE LA CRISIS CLIMÁTICA.",
+    description: "Consulta Nacional de la LEY ORGÁNICA PARA LA GESTIÓN INTEGRAL CONTRA LA CRISIS CLIMÁTICA.",
     primaryAction: "Leer propuesta",
     secondaryAction: "Participar",
   },
@@ -55,6 +55,9 @@ export const homepageContent = {
         type: "text",
       },
     ] satisfies ReadonlyArray<OpinionField>,
+    stateLabel: "Estado",
+    statePlaceholder: "Selecciona el estado desde donde participas",
+    stateSearchPlaceholder: "Buscar estado...",
     richTextLabel: "Aporte u opinión a la ley",
     richTextPlaceholder: "Escribe aquí tu aporte, sugerencia o comentario sobre la ley...",
     formattingLabel: "Formato",

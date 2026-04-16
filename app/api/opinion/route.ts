@@ -1,6 +1,8 @@
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 
+import { venezuelaStates } from "@/data/venezuelaStates";
+
 export const runtime = "nodejs";
 
 type OpinionPayload = {
@@ -8,6 +10,7 @@ type OpinionPayload = {
   readonly lastName?: string;
   readonly documentId?: string;
   readonly phone?: string;
+  readonly state?: string;
   readonly organization?: string;
   readonly message?: string;
   readonly website?: string;
@@ -18,6 +21,7 @@ type OpinionData = {
   readonly lastName: string;
   readonly documentId: string;
   readonly phone: string;
+  readonly state: string;
   readonly organization: string;
   readonly message: string;
   readonly website: string;
@@ -89,6 +93,7 @@ function validatePayload(payload: OpinionPayload) {
     lastName: normalizeText(payload.lastName),
     documentId: normalizeText(payload.documentId),
     phone: normalizeText(payload.phone),
+    state: normalizeText(payload.state),
     organization: normalizeText(payload.organization),
     message: normalizeMessage(payload.message),
     website: normalizeText(payload.website),
@@ -102,7 +107,7 @@ function validatePayload(payload: OpinionPayload) {
     } as const;
   }
 
-  if (!opinion.name || !opinion.lastName || !opinion.documentId || !opinion.phone || !opinion.message) {
+  if (!opinion.name || !opinion.lastName || !opinion.documentId || !opinion.phone || !opinion.state || !opinion.message) {
     return {
       ok: false,
       message: "Completa todos los campos antes de enviar tu comentario.",
@@ -134,6 +139,13 @@ function validatePayload(payload: OpinionPayload) {
     return {
       ok: false,
       message: "Ingresa un telefono valido antes de enviar el comentario.",
+    } as const;
+  }
+
+  if (!venezuelaStates.includes(opinion.state as (typeof venezuelaStates)[number])) {
+    return {
+      ok: false,
+      message: "Selecciona un estado valido antes de enviar el comentario.",
     } as const;
   }
 
@@ -172,6 +184,7 @@ function buildMailContent(opinion: OpinionData) {
       `Nombre: ${fullName}`,
       `Cedula: ${opinion.documentId}`,
       `Telefono: ${opinion.phone}`,
+      `Estado: ${opinion.state}`,
       `Organizacion: ${opinion.organization}`,
       "",
       "Comentario:",
@@ -184,6 +197,7 @@ function buildMailContent(opinion: OpinionData) {
         <p style="margin: 0 0 8px;"><strong>Nombre:</strong> ${escapeHtml(fullName)}</p>
         <p style="margin: 0 0 8px;"><strong>Cedula:</strong> ${escapeHtml(opinion.documentId)}</p>
         <p style="margin: 0 0 8px;"><strong>Telefono:</strong> ${escapeHtml(opinion.phone)}</p>
+        <p style="margin: 0 0 8px;"><strong>Estado:</strong> ${escapeHtml(opinion.state)}</p>
         <p style="margin: 0 0 20px;"><strong>Organizacion:</strong> ${escapeHtml(opinion.organization)}</p>
         <div style="padding: 18px; border-radius: 14px; background: #f4f8f1; border: 1px solid #d7e5ce;">
           <p style="margin: 0 0 12px;"><strong>Comentario:</strong></p>

@@ -13,8 +13,8 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "PROYECTO DE LEY ORGÁNICA PARA LA GESTIÓN INTEGRAL DE LA CRISIS CLIMÁTICA",
-  description: "Propuesta ciudadana para la gestión integral de la crisis climática.",
+  title: "PROYECTO DE LEY ORGÁNICA PARA LA GESTIÓN INTEGRAL CONTRA LA CRISIS CLIMÁTICA",
+  description: "Propuesta ciudadana para la gestión integral contra la crisis climática.",
 };
 
 type RootLayoutProps = Readonly<{
